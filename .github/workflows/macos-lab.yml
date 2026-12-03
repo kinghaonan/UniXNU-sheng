@@ -143,6 +143,17 @@ jobs:
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/.cache/fakeroot
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/build/xnu
       - name: Prepare installation
+      - name: Pin FreeBSD source to immutable release tag
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path('device/drivers/Ath12kWifi/tools/source-lock.json')
+          d = json.loads(p.read_text())
+          d['freebsd']['ref'] = 'release/15.1.0-p6'
+          d['freebsd']['commit'] = '95719d8a895bf8170851e9844d9b4092b1d2b6fe'
+          p.write_text(json.dumps(d, indent=2) + '\n')
+          print('freebsd ->', d['freebsd']['ref'], d['freebsd']['commit'])
+          PY
         working-directory: UniXNU
         run: |
           ./unixnu defconfig sheng_macos_defconfig -D ../device --os macos-27
